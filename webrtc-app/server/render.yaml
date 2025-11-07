@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: voice-room-server-ri2x
+    env: node
+    buildCommand: "npm install"
+    startCommand: "node index.js"
+    plan: free
+    autoDeploy: true

@@ -1,0 +1,17 @@
+{
+  "name": "voice-room-server",
+  "version": "1.0.0",
+  "description": "Voice Room backend for VS Code extension (Socket.IO + WebSocket relay)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "ws": "^8.15.1"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

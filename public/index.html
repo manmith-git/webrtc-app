@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebRTC Multiroom</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>WebRTC Multiroom</h1>
+
+    <div id="lobby">
+      <input id="name" placeholder="Your name">
+      <input id="room" placeholder="Room ID">
+      <button id="join">Join Room</button>
+    </div>
+
+    <div id="roomArea" class="hidden">
+      <div class="controls">
+        <button id="muteBtn">Mute</button>
+        <button id="cameraBtn">Camera Off</button>
+      </div>
+
+      <div class="me">
+        <h2>Me: <span id="meName"></span></h2>
+        <video id="localVideo" autoplay playsinline muted></video>
+      </div>
+
+      <div id="remotes" class="remotes"></div>
+
+      <div class="chat-box">
+        <div id="chatMessages" class="chat-messages"></div>
+        <input id="chatInput" placeholder="Type a message...">
+        <button id="sendBtn">Send</button>
+      </div>
+    </div>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

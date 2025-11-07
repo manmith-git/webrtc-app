@@ -1,0 +1,25 @@
+{
+  "name": "voice-room-extension",
+  "displayName": "Voice Room",
+  "description": "VS Code extension to create/join voice rooms (uses remote backend).",
+  "version": "1.0.0",
+  "publisher": "yourname",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "activationEvents": [
+    "onCommand:voiceRoom.open"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "voiceRoom.open",
+        "title": "Open Voice Room"
+      }
+    ]
+  },
+  "scripts": {
+    "package": "vsce package"
+  }
+}

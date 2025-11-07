@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Voice Room Client</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 700px; margin:auto; }
+    input, button { margin: 6px 0; padding: 8px; width:100%; box-sizing:border-box; }
+    .row { display:flex; gap:8px; }
+    .row input { flex:1; }
+    ul { list-style:none; padding:0; }
+  </style>
+</head>
+<body>
+  <h2>🎧 Voice Room (Web Client)</h2>
+  <div>
+    <input id="name" placeholder="Your display name" />
+    <input id="room" placeholder="Room code (e.g. dgv67yund)" />
+    <button id="join">Join Room</button>
+  </div>
+
+  <h3>Participants</h3>
+  <ul id="participants"></ul>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // Connect to same origin (works when served from Render)
+    const socket = io();
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    document.getElementById('join').onclick = async () => {
+      const name = document.getElementById('name').value.trim() || 'Anonymous';
+      const room = document.getElementById('room').value.trim();
+      if (!room) return alert('Enter room code');
+
+      socket.emit('join-room', { room, name });
+
+      socket.on('participants', (list) => {
+        document.getElementById('participants').innerHTML = list.map(n=>'<li>'+n+'</li>').join('');
+      });
+
+      socket.on('py-audio', (data) => {
+        // data is an ArrayBuffer (binary PCM 16-bit little endian mono, 48000Hz)
+        const u8 = new Uint8Array(data);
+        playPCM(u8);
+      });
+
+      // Try to capture local mic for WebRTC later (not used for Python helper)
+      try {
+        await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        console.warn('getUserMedia failed or was denied', e);
+      }
+    };
+
+    function playPCM(u8arr) {
+      const buffer = new ArrayBuffer(u8arr.length);
+      const view = new DataView(buffer);
+      for (let i = 0; i < u8arr.length; i++) view.setUint8(i, u8arr[i]);
+      const int16 = new Int16Array(buffer.byteLength / 2);
+      for (let i = 0; i < int16.length; i++) int16[i] = view.getInt16(i * 2, true);
+      const float32 = new Float32Array(int16.length);
+      for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
+      const audioBuffer = audioCtx.createBuffer(1, float32.length, 48000);
+      audioBuffer.getChannelData(0).set(float32);
+      const src = audioCtx.createBufferSource();
+      src.buffer = audioBuffer;
+      src.connect(audioCtx.destination);
+      src.start();
+    }
+  </script>
+</body>
+</html>
